@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disequazioni 2° Grado</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c4401c;
+    --accent2: #1c6ec4;
+    --muted: #7a7060;
+    --border: #ccc4b0;
+    --green: #1a7a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  header p {
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--cream);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--muted);
+    transition: all 0.2s;
+    border-right: 1.5px solid var(--border);
+  }
+
+  .tab-btn:last-child { border-right: none; }
+
+  .tab-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Card */
+  .card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 3px 3px 0 var(--border);
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title .num {
+    background: var(--ink);
+    color: var(--paper);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  /* Input row */
+  .coeff-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .coeff-group {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .coeff-group input {
+    width: 70px;
+    padding: 0.6rem 0.5rem;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    background: var(--paper);
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .coeff-group input:focus {
+    outline: none;
+    border-color: var(--accent2);
+  }
+
+  .coeff-group .var-label {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+
+  .sign-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+
+  /* Inequality selector */
+  .ineq-select {
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    background: var(--paper);
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .ineq-select:focus { outline: none; border-color: var(--accent2); }
+
+  /* Solve button */
+  .btn-solve {
+    display: block;
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 3px 3px 0 var(--accent);
+    margin-top: 0.5rem;
+  }
+
+  .btn-solve:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+
+  .btn-solve:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+
+  /* Result */
+  .result-box {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .result-box.show { display: block; animation: slideIn 0.3s ease; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.75rem 1.25rem;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .result-header .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .result-body {
+    background: white;
+    padding: 1.25rem;
+  }
+
+  .solution-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .steps {
+    margin-top: 1rem;
+    border-top: 1px dashed var(--border);
+    padding-top: 1rem;
+  }
+
+  .steps h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .step {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .step-n {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-text { color: var(--ink); line-height: 1.5; }
+  .step-text .mono { font-family: 'DM Mono', monospace; color: var(--accent2); }
+  .step-text .green { font-family: 'DM Mono', monospace; color: var(--green); }
+
+  /* Number line visualization */
+  .numberline-wrap {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .numberline-wrap h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+
+  canvas.nl {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* System section */
+  .system-info {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .add-ineq-btn {
+    padding: 0.5rem 1rem;
+    border: 1.5px dashed var(--border);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+
+  .add-ineq-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .ineq-item {
+    position: relative;
+    padding: 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+    background: var(--paper);
+  }
+
+  .ineq-item-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0;
+  }
+
+  .error-msg {
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Hidden pane */
+  .pane { display: none; }
+  .pane.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Matematica · Algebra</div>
+    <h1>Disequazioni di<br><em>2° Grado</em></h1>
+    <p>Risolvi disequazioni quadratiche e sistemi passo per passo</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('single')">Disequazione Singola</button>
+    <button class="tab-btn" onclick="switchTab('system')">Sistema di Disequazioni</button>
+  </div>
+
+  <!-- SINGOLA -->
+  <div id="pane-single" class="pane active">
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> Inserisci i coefficienti</div>
+      <div class="coeff-row">
+        <div class="coeff-group">
+          <input type="number" id="a" placeholder="a" value="1" step="any">
+          <span class="var-label">x²</span>
+        </div>
+        <span class="sign-label">+</span>
+        <div class="coeff-group">
+          <input type="number" id="b" placeholder="b" value="-3" step="any">
+          <span class="var-label">x</span>
+        </div>
+        <span class="sign-label">+</span>
+        <div class="coeff-group">
+          <input type="number" id="c" placeholder="c" value="2" step="any">
+        </div>
+        <select class="ineq-select" id="sign">
+          <option value=">">&gt;</option>
+          <option value=">=">&ge;</option>
+          <option value="<">&lt;</option>
+          <option value="<=">&le;</option>
+        </select>
+        <span class="sign-label">0</span>
+      </div>
+      <button class="btn-solve" onclick="solveSingle()">Risolvi →</button>
+    </div>
+
+    <div class="result-box" id="result-single">
+      <div class="result-header"><span class="dot"></span> Soluzione</div>
+      <div class="result-body" id="result-single-body"></div>
+    </div>
+  </div>
+
+  <!-- SISTEMA -->
+  <div id="pane-system" class="pane">
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> Inserisci le disequazioni</div>
+      <p class="system-info">Aggiungi le disequazioni del sistema. L'intersezione delle soluzioni sarà calcolata automaticamente.</p>
+      <div id="ineq-list"></div>
+      <button class="add-ineq-btn" onclick="addIneq()">+ Aggiungi disequazione</button>
+      <button class="btn-solve" onclick="solveSystem()">Risolvi sistema →</button>
+    </div>
+
+    <div class="result-box" id="result-system">
+      <div class="result-header"><span class="dot"></span> Soluzione del Sistema</div>
+      <div class="result-body" id="result-system-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Utility ───────────────────────────────────────────────────────────────
+
+function fmtNum(n) {
+  if (!isFinite(n)) return n > 0 ? '+∞' : '-∞';
+  return parseFloat(n.toFixed(6)).toString();
+}
+
+function fraction(num, den) {
+  if (den === 0) return num > 0 ? '+∞' : '-∞';
+  const g = gcd(Math.abs(num), Math.abs(den));
+  const n = num/g, d = den/g;
+  if (d < 0) return (-n) + (Math.abs(-d) === 1 ? '' : '/' + (-d));
+  return n + (d === 1 ? '' : '/' + d);
+}
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+// ─── Core solver ───────────────────────────────────────────────────────────
+// Returns a "solution set" as an array of intervals: [{l, r, lOpen, rOpen}]
+// l, r can be -Infinity, +Infinity, or a number.
+// Empty set: []
+// All reals: [{l:-Infinity, r:+Infinity, lOpen:true, rOpen:true}]
+
+function solveQuadratic(a, b, c, sign) {
+  // ax² + bx + c sign 0
+  a = parseFloat(a); b = parseFloat(b); c = parseFloat(c);
+
+  if (a === 0) {
+    // Linear: bx + c sign 0 → bx sign -c
+    if (b === 0) {
+      const val = c;
+      const res = evalSign(val, sign);
+      return { intervals: res ? [{l:-Infinity, r:+Infinity, lOpen:true, rOpen:true}] : [], steps: [], roots: [], delta: null, note: 'Equazione lineare degenerata (b=0, a=0).' };
+    }
+    const x0 = -c/b;
+    let ivs;
+    if (evalSign(0, sign)) { // bx sign -c when x=0...
+      // bx + c > 0 → x > -c/b if b>0, x < -c/b if b<0
+      if (sign === '>' || sign === '>=') {
+        const open = sign === '>';
+        if (b > 0) ivs = [{l:x0, r:+Infinity, lOpen:open, rOpen:true}];
+        else ivs = [{l:-Infinity, r:x0, lOpen:true, rOpen:open}];
+      } else {
+        const open = sign === '<';
+        if (b > 0) ivs = [{l:-Infinity, r:x0, lOpen:true, rOpen:open}];
+        else ivs = [{l:x0, r:+Infinity, lOpen:open, rOpen:true}];
+      }
+    } else {
+      ivs = evalSignBorderLinear(b, x0, sign);
+    }
+    return { intervals: ivs, steps:[], roots:[x0], delta:null, note:'Caso lineare (a=0).' };
+  }
+
+  const delta = b*b - 4*a*c;
+  const roots = [];
+  let x1, x2;
+
+  if (delta > 0) {
+    x1 = (-b - Math.sqrt(delta)) / (2*a);
+    x2 = (-b + Math.sqrt(delta)) / (2*a);
+    if (x1 > x2) [x1, x2] = [x2, x1];
+    roots.push(x1, x2);
+  } else if (delta === 0) {
+    x1 = x2 = -b/(2*a);
+    roots.push(x1);
+  }
+
+  // Parabola opens up if a>0, down if a<0
+  let intervals;
+
+  // ax²+bx+c > 0:
+  // Δ>0: a>0 → (-∞,x1)∪(x2,+∞); a<0 → (x1,x2)
+  // Δ=0: a>0 → x≠x1 (tutto tranne punto); a<0 → ∅
+  // Δ<0: a>0 → tutto; a<0 → ∅
+
+  const incl = sign.includes('='); // ≥ or ≤
+
+  if (sign === '>' || sign === '>=') {
+    if (delta > 0) {
+      if (a > 0) {
+        intervals = [
+          {l:-Infinity, r:x1, lOpen:true, rOpen:!incl},
+          {l:x2, r:+Infinity, lOpen:!incl, rOpen:true}
+        ];
+      } else {
+        intervals = [{l:x1, r:x2, lOpen:!incl, rOpen:!incl}];
+      }
+    } else if (delta === 0) {
+      if (a > 0) {
+        if (incl) intervals = [{l:-Infinity, r:+Infinity, lOpen:true, rOpen:true}];
+        else intervals = [
+          {l:-Infinity, r:x1, lOpen:true, rOpen:true},
+          {l:x1, r:+Infinity, lOpen:true, rOpen:true}
+        ];
+      } else {
+        intervals = incl ? [{l:x1, r:x1, lOpen:false, rOpen:false}] : [];
+      }
+    } else { // delta < 0
+      intervals = a > 0 ? [{l:-Infinity, r:+Infinity, lOpen:true, rOpen:true}] : [];
+    }
+  } else { // < or <=
+    if (delta > 0) {
+      if (a > 0) {
+        intervals = [{l:x1, r:x2, lOpen:!incl, rOpen:!incl}];
+      } else {
+        intervals = [
+          {l:-Infinity, r:x1, lOpen:true, rOpen:!incl},
+          {l:x2, r:+Infinity, lOpen:!incl, rOpen:true}
+        ];
+      }
+    } else if (delta === 0) {
+      if (a > 0) {
+        intervals = incl ? [{l:x1, r:x1, lOpen:false, rOpen:false}] : [];
+      } else {
+        if (incl) intervals = [{l:-Infinity, r:+Infinity, lOpen:true, rOpen:true}];
+        else intervals = [
+          {l:-Infinity, r:x1, lOpen:true, rOpen:true},
+          {l:x1, r:+Infinity, lOpen:true, rOpen:true}
+        ];
+      }
+    } else {
+      intervals = a < 0 ? [{l:-Infinity, r:+Infinity, lOpen:true, rOpen:true}] : [];
+    }
+  }
+
+  return { intervals, delta, roots, a, b, c, sign };
+}
+
+function evalSign(val, sign) {
+  switch(sign) {
+    case '>': return val > 0;
+    case '>=': return val >= 0;
+    case '<': return val < 0;
+    case '<=': return val <= 0;
+  }
+}
+
+// ─── Intersection of interval arrays ──────────────────────────────────────
+
+function intersectIntervals(sets) {
+  // sets: array of arrays of intervals
+  // Start with first, intersect progressively
+  let result = sets[0];
+  for (let i = 1; i < sets.length; i++) {
+    result = intersectTwo(result, sets[i]);
+  }
+  return result;
+}
+
+function intersectTwo(A, B) {
+  const result = [];
+  for (const a of A) {
+    for (const b of B) {
+      const iv = intersectInterval(a, b);
+      if (iv) result.push(iv);
+    }
+  }
+  return result;
+}
+
+function intersectInterval(a, b) {
+  // Find max left, min right
+  let l, lOpen;
+  if (a.l > b.l) { l = a.l; lOpen = a.lOpen; }
+  else if (b.l > a.l) { l = b.l; lOpen = b.lOpen; }
+  else { l = a.l; lOpen = a.lOpen || b.lOpen; }
+
+  let r, rOpen;
+  if (a.r < b.r) { r = a.r; rOpen = a.rOpen; }
+  else if (b.r < a.r) { r = b.r; rOpen = b.rOpen; }
+  else { r = a.r; rOpen = a.rOpen || b.rOpen; }
+
+  if (l > r) return null;
+  if (l === r) {
+    if (lOpen || rOpen) return null;
+    return {l, r, lOpen:false, rOpen:false};
+  }
+  return {l, r, lOpen, rOpen};
+}
+
+// ─── Format solution ───────────────────────────────────────────────────────
+
+function formatIntervals(ivs) {
+  if (!ivs || ivs.length === 0) return '∅  (nessuna soluzione)';
+  return ivs.map(iv => {
+    const lB = iv.lOpen ? '(' : '[';
+    const rB = iv.rOpen ? ')' : ']';
+    const lV = iv.l === -Infinity ? '-∞' : fmtNum(iv.l);
+    const rV = iv.r === +Infinity ? '+∞' : fmtNum(iv.r);
+    if (iv.l === iv.r) return `x = ${lV}`;
+    return `${lB}${lV} ; ${rV}${rB}`;
+  }).join('  ∪  ');
+}
+
+// ─── Steps generator ───────────────────────────────────────────────────────
+
+function buildSteps(res) {
+  const {a, b, c, sign, delta, roots} = res;
+  const steps = [];
+
+  const signStr = sign === '>=' ? '≥' : sign === '<=' ? '≤' : sign;
+
+  const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+  const cStr = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+  steps.push(`Scriviamo la disequazione: <span class="mono">${a}x² ${bStr}x ${cStr} ${signStr} 0</span>`);
+
+  if (delta !== null) {
+    steps.push(`Calcoliamo il discriminante: <span class="mono">Δ = b² - 4ac = ${b}² - 4·(${a})·(${c}) = ${b*b} - ${4*a*c} = ${delta}</span>`);
+
+    if (delta > 0) {
+      const sqD = Math.sqrt(delta);
+      steps.push(`<span class="mono">Δ > 0</span> → la parabola ha due radici distinte`);
+      steps.push(`<span class="mono">x₁ = (-b - √Δ) / (2a) = (${-b} - ${fmtNum(sqD)}) / ${2*a} = ${fmtNum(roots[0])}</span>`);
+      steps.push(`<span class="mono">x₂ = (-b + √Δ) / (2a) = (${-b} + ${fmtNum(sqD)}) / ${2*a} = ${fmtNum(roots[1])}</span>`);
+      if (a > 0) {
+        steps.push(`La parabola è rivolta verso l'alto (a > 0). Il trinomio è <span class="mono">${signStr} 0</span> ${sign === '>' || sign === '>=' ? 'fuori dall\'intervallo [x₁, x₂]' : 'nell\'intervallo [x₁, x₂]'}.`);
+      } else {
+        steps.push(`La parabola è rivolta verso il basso (a < 0). Il trinomio è <span class="mono">${signStr} 0</span> ${sign === '>' || sign === '>=' ? 'nell\'intervallo [x₁, x₂]' : 'fuori dall\'intervallo [x₁, x₂]'}.`);
+      }
+    } else if (delta === 0) {
+      steps.push(`<span class="mono">Δ = 0</span> → radice doppia: <span class="mono">x₀ = -b/(2a) = ${fmtNum(roots[0])}</span>`);
+    } else {
+      steps.push(`<span class="mono">Δ < 0</span> → nessuna radice reale`);
+      steps.push(a > 0 ? `Il trinomio è sempre positivo (a > 0, Δ < 0).` : `Il trinomio è sempre negativo (a < 0, Δ < 0).`);
+    }
+  }
+
+  steps.push(`<span class="green">Soluzione: ${formatIntervals(res.intervals)}</span>`);
+  return steps;
+}
+
+// ─── Number line drawing ───────────────────────────────────────────────────
+
+function drawNumberLine(canvas, intervals, roots) {
+  const W = canvas.width = canvas.parentElement.offsetWidth;
+  const H = canvas.height = 60;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const PAD = 40;
+  const lineY = 36;
+  const lineX1 = PAD, lineX2 = W - PAD;
+  const lineW = lineX2 - lineX1;
+
+  // Determine range
+  const finiteRoots = roots.filter(r => isFinite(r));
+  let lo = finiteRoots.length ? Math.min(...finiteRoots) : 0;
+  let hi = finiteRoots.length ? Math.max(...finiteRoots) : 1;
+  const pad = Math.max((hi - lo) * 0.5, 1);
+  lo -= pad; hi += pad;
+
+  function toX(v) {
+    if (v <= -Infinity) return lineX1;
+    if (v >= +Infinity) return lineX2;
+    return lineX1 + (v - lo) / (hi - lo) * lineW;
+  }
+
+  // Draw axis
+  ctx.strokeStyle = '#ccc4b0';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(lineX1, lineY);
+  ctx.lineTo(lineX2, lineY);
+  ctx.stroke();
+
+  // Arrows
+  ctx.fillStyle = '#ccc4b0';
+  ctx.beginPath(); ctx.moveTo(lineX2, lineY); ctx.lineTo(lineX2-8, lineY-4); ctx.lineTo(lineX2-8, lineY+4); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(lineX1, lineY); ctx.lineTo(lineX1+8, lineY-4); ctx.lineTo(lineX1+8, lineY+4); ctx.fill();
+
+  // Draw solution intervals
+  ctx.fillStyle = 'rgba(28, 110, 196, 0.15)';
+  ctx.strokeStyle = '#1c6ec4';
+  ctx.lineWidth = 3;
+  for (const iv of intervals) {
+    if (iv.l === iv.r) continue; // point
+    const x1 = toX(iv.l), x2 = toX(iv.r);
+    ctx.fillRect(x1, lineY-10, x2-x1, 20);
+    ctx.beginPath(); ctx.moveTo(x1, lineY); ctx.lineTo(x2, lineY); ctx.stroke();
+  }
+
+  // Draw roots
+  ctx.font = '11px DM Mono, monospace';
+  ctx.textAlign = 'center';
+  for (const r of finiteRoots) {
+    const x = toX(r);
+    // Check if root is included in any interval
+    let included = false;
+    for (const iv of intervals) {
+      if (iv.l === iv.r && iv.l === r) { included = true; break; }
+      if (r >= (iv.lOpen ? iv.l + 1e-10 : iv.l) && r <= (iv.rOpen ? iv.r - 1e-10 : iv.r)) {
+        // check endpoint
+      }
+      if (r === iv.l && !iv.lOpen) { included = true; break; }
+      if (r === iv.r && !iv.rOpen) { included = true; break; }
+    }
+    ctx.fillStyle = included ? '#1c6ec4' : 'white';
+    ctx.strokeStyle = '#0f0e0c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, lineY, 5, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f0e0c';
+    ctx.fillText(fmtNum(r), x, lineY + 18);
+  }
+
+  // Point solutions
+  for (const iv of intervals) {
+    if (iv.l === iv.r) {
+      const x = toX(iv.l);
+      ctx.fillStyle = '#1c6ec4';
+      ctx.strokeStyle = '#0f0e0c';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, lineY, 5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // Open/closed endpoint circles on solution intervals
+  for (const iv of intervals) {
+    if (isFinite(iv.l)) {
+      const x = toX(iv.l);
+      ctx.fillStyle = iv.lOpen ? 'white' : '#1c6ec4';
+      ctx.strokeStyle = '#1c6ec4';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, lineY, 5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    if (isFinite(iv.r)) {
+      const x = toX(iv.r);
+      ctx.fillStyle = iv.rOpen ? 'white' : '#1c6ec4';
+      ctx.strokeStyle = '#1c6ec4';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, lineY, 5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+
+// ─── Single solve ──────────────────────────────────────────────────────────
+
+function solveSingle() {
+  const a = document.getElementById('a').value;
+  const b = document.getElementById('b').value;
+  const c = document.getElementById('c').value;
+  const sign = document.getElementById('sign').value;
+
+  if (a === '' || b === '' || c === '') return;
+
+  const res = solveQuadratic(a, b, c, sign);
+  const steps = buildSteps(res);
+
+  const box = document.getElementById('result-single');
+  const body = document.getElementById('result-single-body');
+
+  const solText = formatIntervals(res.intervals);
+
+  body.innerHTML = `
+    <div class="solution-text">${solText}</div>
+    <div class="steps">
+      <h4>Passaggi</h4>
+      ${steps.map((s,i) => `<div class="step"><span class="step-n">${i+1}</span><span class="step-text">${s}</span></div>`).join('')}
+    </div>
+    <div class="numberline-wrap">
+      <h4>Retta dei Numeri</h4>
+      <canvas class="nl" id="nl-single"></canvas>
+    </div>
+  `;
+
+  box.classList.remove('show');
+  void box.offsetWidth;
+  box.classList.add('show');
+
+  setTimeout(() => {
+    const canvas = document.getElementById('nl-single');
+    if (canvas) drawNumberLine(canvas, res.intervals, res.roots);
+  }, 50);
+}
+
+// ─── System ────────────────────────────────────────────────────────────────
+
+let ineqCount = 0;
+
+function addIneq(a='1', b='-3', c='2', s='>') {
+  ineqCount++;
+  const id = `ineq-${Date.now()}`;
+  const div = document.createElement('div');
+  div.className = 'ineq-item';
+  div.id = id;
+  div.innerHTML = `
+    <div class="ineq-item-header">
+      <span>Disequazione ${ineqCount}</span>
+      <button class="remove-btn" onclick="document.getElementById('${id}').remove()">×</button>
+    </div>
+    <div class="coeff-row">
+      <div class="coeff-group">
+        <input type="number" class="ia" placeholder="a" value="${a}" step="any">
+        <span class="var-label">x²</span>
+      </div>
+      <span class="sign-label">+</span>
+      <div class="coeff-group">
+        <input type="number" class="ib" placeholder="b" value="${b}" step="any">
+        <span class="var-label">x</span>
+      </div>
+      <span class="sign-label">+</span>
+      <div class="coeff-group">
+        <input type="number" class="ic" placeholder="c" value="${c}" step="any">
+      </div>
+      <select class="ineq-select is">
+        <option value=">" ${s==='>'?'selected':''}>></option>
+        <option value=">=" ${s==='>='?'selected':''}>≥</option>
+        <option value="<" ${s==='<'?'selected':''}><</option>
+        <option value="<=" ${s==='<='?'selected':''}>≤</option>
+      </select>
+      <span class="sign-label">0</span>
+    </div>
+  `;
+  document.getElementById('ineq-list').appendChild(div);
+}
+
+function solveSystem() {
+  const items = document.querySelectorAll('.ineq-item');
+  if (items.length === 0) {
+    alert('Aggiungi almeno una disequazione!');
+    return;
+  }
+
+  const solutions = [];
+  const summaries = [];
+
+  for (const item of items) {
+    const a = item.querySelector('.ia').value;
+    const b = item.querySelector('.ib').value;
+    const c = item.querySelector('.ic').value;
+    const s = item.querySelector('.is').value;
+    if (a === '' || b === '' || c === '') continue;
+    const res = solveQuadratic(a, b, c, s);
+    solutions.push(res.intervals);
+    summaries.push({ a:parseFloat(a), b:parseFloat(b), c:parseFloat(c), s, res });
+  }
+
+  if (solutions.length === 0) return;
+
+  const intersection = intersectIntervals(solutions);
+
+  const box = document.getElementById('result-system');
+  const body = document.getElementById('result-system-body');
+
+  const signStr = s => s === '>=' ? '≥' : s === '<=' ? '≤' : s;
+
+  let html = `<div class="solution-text">${formatIntervals(intersection)}</div>`;
+
+  html += `<div class="steps"><h4>Soluzione di ogni disequazione</h4>`;
+  summaries.forEach((sm, i) => {
+    const bS = sm.b >= 0 ? `+ ${sm.b}` : `- ${Math.abs(sm.b)}`;
+    const cS = sm.c >= 0 ? `+ ${sm.c}` : `- ${Math.abs(sm.c)}`;
+    html += `<div class="step"><span class="step-n">${i+1}</span><span class="step-text">
+      <span class="mono">${sm.a}x² ${bS}x ${cS} ${signStr(sm.s)} 0</span>
+      &nbsp;→&nbsp; <span class="green">${formatIntervals(sm.res.intervals)}</span>
+    </span></div>`;
+  });
+  html += `<div class="step" style="margin-top:.5rem">
+    <span class="step-n">∩</span>
+    <span class="step-text">Intersezione: <span class="green">${formatIntervals(intersection)}</span></span>
+  </div></div>`;
+
+  // Combined number line
+  const allRoots = summaries.flatMap(sm => sm.res.roots.filter(isFinite));
+  html += `<div class="numberline-wrap"><h4>Soluzione del Sistema</h4><canvas class="nl" id="nl-system"></canvas></div>`;
+
+  body.innerHTML = html;
+  box.classList.remove('show');
+  void box.offsetWidth;
+  box.classList.add('show');
+
+  setTimeout(() => {
+    const canvas = document.getElementById('nl-system');
+    if (canvas) drawNumberLine(canvas, intersection, allRoots);
+  }, 50);
+}
+
+// ─── Tab switching ─────────────────────────────────────────────────────────
+
+function switchTab(tab) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`pane-${tab}`).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+
+addIneq('1', '-3', '2', '>');
+addIneq('1', '-1', '-6', '<');
+
+// Enter key shortcut
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('pane-single').classList.contains('active')) solveSingle();
+    else solveSystem();
+  }
+});
+</script>
+</body>
+</html>
